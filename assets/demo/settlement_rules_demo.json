@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "tolerance_amount": "0.02",
+  "match_time_window_seconds": 180,
+  "tax_rate": "0.06",
+  "tax_inclusive": true,
+  "subsidy_direction": "deduct",
+  "passthrough_extras": ["delivery_fee", "freight_fee"],
+  "default_bearer": {
+    "red_packet": "platform",
+    "festival_activity": "merchant",
+    "voucher": "merchant",
+    "discount_coupon": "merchant"
+  },
+  "_note": "示范规则对应外卖 POS 结账单口径：平台补贴从商家结算基数扣减（subsidy_direction=deduct），净收与平台结算金额闭合。默认税率 6% 仅作演示，实际使用须按主体纳税人类型与合同实质配置。"
+}

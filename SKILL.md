@@ -4,8 +4,9 @@ slug: fnb-channel-pos-reconciliation
 displayName: 餐饮多渠道订单与POS财务对账
 description: 把外卖平台、团购、小程序等各销售渠道的订单明细与汇总，逐单逐条匹配门店 POS 销售记录，输出应收、纯收、净收以及对账差异台账。覆盖结算方式、红包、商家优惠、平台补贴、平台服务费、取现手续费、节日庆典活动、会员积分、会员折扣、代金券、折扣券、包装费、配送费、运费、税金等字段，内置承担方拆分、三级匹配、确定性自动补充与校正留痕、人工门禁，并可导出 PDF、Word、PPT、HTML 报告。触发词：财务对账、渠道对账、POS 对账、订单核对、应收实收匹配、纯收净收、平台结算核对、平台补贴核算、服务费核对、差异台账、把订单做成对账报告。
 summary: 多渠道订单明细与汇总逐单逐条对齐 POS｜应收、纯收、净收三层恒等式｜承担方自动拆分与尾差分摊｜确定性补充校正加审计留痕｜异常人工门禁与四格式报告
-version: 1.0.0
+version: 1.0.1
 author: WorkBuddy 用户
+iconUrl: https://cloudcache.tencent-cloud.com/qcloud/ui/static/other_external_resource/7920727c-4e7d-496a-9223-d9c6673e9e53.png
 license: MIT
 agent_created: true
 tags: [财务对账, 餐饮, 门店经营, 渠道对账, POS对账, 应收实收, 平台补贴, 结算核对, 审计留痕, 商业运营, 报告导出, PDF, Word, PPT, HTML]
@@ -24,6 +25,8 @@ tags: [财务对账, 餐饮, 门店经营, 渠道对账, POS对账, 应收实收
 | 净收 | 纯收 − 平台服务费 − 取现手续费 − 其他平台扣款 | 实际可提现或到账金额 |
 
 商家承担优惠包括商家优惠、商家红包、商家庆典让利、会员积分、会员折扣、商家券、商家折扣券。平台承担补贴包括平台补贴、平台红包、平台庆典补贴、平台券。承担方按 explicit split 列或规则配置拆分。税金在含税模式下按应收与税率反算，单列披露，不重复改动应收。
+
+`subsidy_direction` 控制平台补贴在恒等式中的方向。默认 `add` 表示平台补贴作为对价加项，平台另行结算给商家。部分外卖 POS 结账单采用 `deduct` 口径，平台补贴从商家结算基数扣减，此时应收等于商品原价加价外费减商家优惠减平台补贴，净收与平台结算金额闭合。两种口径对应不同经济实质，切换前须核对平台合同与开票规则。
 
 ## 自动补充与校正协议
 
@@ -56,6 +59,24 @@ python scripts/reconcile.py \
 ```
 
 仅生成 CSV 与 JSON 时设置 `--formats none`。规则覆盖使用 `--rules assets/settlement_rules_template.json`。
+
+### 虚拟示范数据（脱敏真实单据结构）
+
+`assets/demo/` 提供从历史上传的 POS 结账单中抽取的单店单日（2026-12-18）12 笔单据，覆盖美团外卖、淘宝闪购外卖、京东外卖三个平台，保留平台名称、结算时间、商家优惠、平台补贴、服务费与平台结算金额；品牌、公司名、店名、操作人、客位、菜品名、手机号与原单号全部移除，菜品以 `SKU-DEMO-A/B` 匿名替代。结算方式、取现手续费与手机尾号为示范字段。
+
+```bash
+python assets/demo/build_demo.py
+python scripts/reconcile.py \
+  --rules assets/demo/settlement_rules_demo.json \
+  --channel-orders assets/demo/channel_orders_demo.csv \
+  --pos-orders assets/demo/pos_orders_demo.csv \
+  --pos-items assets/demo/pos_items_demo.csv \
+  --settlement assets/demo/settlement_demo.csv \
+  --cashflow assets/demo/cashflow_demo.csv \
+  --out-dir ./demo_output --formats all
+```
+
+示范数据内置四类教学场景：`D02` 缺顾客实付触发 A 级反推，`D06` 商家优惠 ±0.01 触发 B 级容差校正，`D12` 仅 POS 有单与 `D13` 仅渠道有单触发 C 级人工门禁，`D10` 含即时提现手续费 ¥0.30。匹配 11 笔，明细 22 行，逐单明细与订单层三层金额完全闭合。
 
 ## 输出清单
 

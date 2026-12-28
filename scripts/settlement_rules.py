@@ -62,6 +62,7 @@ DEFAULT_RULES = {
     "match_time_window_seconds": 180,
     "tax_rate": "0.06",
     "tax_inclusive": True,
+    "subsidy_direction": "add",
     "passthrough_extras": ["delivery_fee", "freight_fee"],
     "default_bearer": {
         "red_packet": "platform",
@@ -146,6 +147,13 @@ def compute_order_amounts(row, rules, from_pos=False):
 
     m_disc = val["merchant_promo"] + val["member_points"] + val["member_discount"]
     p_sub = val["platform_subsidy"]
+    sub_mode = str(rules.get("subsidy_direction", "add")).lower()
+    if sub_mode == "deduct":
+        # POS dialect observed in some delivery settlement exports: a platform-funded
+        # subsidy reduces the merchant's settlement base rather than being remitted to
+        # the merchant, so it enters the receivable deduction side.
+        m_disc += p_sub
+        notes["subsidy_direction"] = "DEDUCT_FROM_MERCHANT_SETTLEMENT"
     for field in SPLIT_FIELDS:
         m, p, src = split_amounts(row, field, rules)
         m_disc += m
@@ -159,7 +167,7 @@ def compute_order_amounts(row, rules, from_pos=False):
             notes[key + "_passthrough"] = "EXCLUDED_FROM_PURE_RECEIPT"
 
     goods_plus_extras = val["item_gross"] + extras - m_disc
-    receivable_by_payment = val["customer_paid"] + p_sub
+    receivable_by_payment = val["customer_paid"] + (ZERO if sub_mode == "deduct" else p_sub)
     receivable_by_goods = goods_plus_extras
 
     if val["customer_paid"] == ZERO and val["platform_subsidy"] > ZERO:

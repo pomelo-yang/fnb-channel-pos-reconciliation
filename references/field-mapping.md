@@ -52,3 +52,12 @@
 - `tax_rate` 默认 `0.06`，`tax_inclusive` 默认 `true`。
 - `passthrough_extras` 默认 `["delivery_fee", "freight_fee"]`，可删去以把配送费计入纯收。
 - `default_bearer` 对每个可拆分字段取 `merchant`、`platform` 或 0 到 1 的平台承担比例。
+- `subsidy_direction` 默认 `add`；外卖 POS 结账单按 `deduct` 配置，见 `accounting-identity.md`。
+
+## POS 结账单「结算信息」解析示例
+
+脱敏示范数据 `assets/demo/demo_source_anon.csv` 保留真实报表结构中的平台结算片段，例如：
+
+`美团外卖补贴2.20，美团外卖服务费5.54，美团外卖商家优惠17.20，美团外卖21.96`
+
+对应解析为 `platform_subsidy=2.20`、`platform_service_fee=5.54`、`merchant_promo=17.20`、`settle_amount=21.96`，`item_gross=46.90`。部分导出使用英文逗号、个别结算金额为负（退款冲正），解析器需同时兼容 `，` 与 `,` 及负号。品牌、门店、操作人、客位、菜品与原单号在示范数据中已全部移除。

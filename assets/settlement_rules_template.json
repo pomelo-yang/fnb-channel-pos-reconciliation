@@ -4,6 +4,7 @@
   "match_time_window_seconds": 180,
   "tax_rate": "0.06",
   "tax_inclusive": true,
+  "subsidy_direction": "add",
   "passthrough_extras": ["delivery_fee", "freight_fee"],
   "default_bearer": {
     "red_packet": "platform",
@@ -33,5 +34,5 @@
     "SETTLEMENT_DIFF",
     "CASHFLOW_DIFF"
   ],
-  "_note": "default_bearer 可用 merchant、platform 或 0 到 1 的平台承担比例；passthrough_extras 为平台代收代付且不计入商家纯收的价外费。"
+  "_note": "default_bearer 可用 merchant、platform 或 0 到 1 的平台承担比例；passthrough_extras 为平台代收代付且不计入商家纯收的价外费；subsidy_direction=add 表示平台补贴作为对价加项（平台另行结算给商家），deduct 表示平台补贴从商家结算基数扣减（部分外卖 POS 结账单口径），改用 deduct 时须核对平台补贴的经济实质与税务处理。"
 }
