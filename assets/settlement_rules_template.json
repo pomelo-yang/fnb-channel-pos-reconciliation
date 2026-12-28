@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "tolerance_amount": "0.02",
+  "match_time_window_seconds": 180,
+  "tax_rate": "0.06",
+  "tax_inclusive": true,
+  "passthrough_extras": ["delivery_fee", "freight_fee"],
+  "default_bearer": {
+    "red_packet": "platform",
+    "festival_activity": "merchant",
+    "voucher": "merchant",
+    "discount_coupon": "merchant"
+  },
+  "auto_apply": [
+    "FILL_FROM_AUTHORITY",
+    "CORRECT_WITHIN_TOLERANCE",
+    "DERIVE_MISSING_CUSTOMER_PAID",
+    "DERIVE_MISSING_PLATFORM_SUBSIDY",
+    "DERIVE_TAX",
+    "SPLIT_BEARER",
+    "ALLOCATE_LINES"
+  ],
+  "manual_gate": [
+    "UNMATCHED_CHANNEL",
+    "UNMATCHED_POS",
+    "AMOUNT_DIFF_OVER_TOLERANCE",
+    "IDENTITY_BREAK",
+    "FIELD_CONFLICT",
+    "DUPLICATE_ORDER",
+    "REFUND_ORDER",
+    "NEGATIVE_NET_RECEIPT",
+    "TAX_CONFLICT",
+    "SETTLEMENT_DIFF",
+    "CASHFLOW_DIFF"
+  ],
+  "_note": "default_bearer 可用 merchant、platform 或 0 到 1 的平台承担比例；passthrough_extras 为平台代收代付且不计入商家纯收的价外费。"
+}

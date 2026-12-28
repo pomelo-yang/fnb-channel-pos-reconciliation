@@ -1,0 +1,3 @@
+﻿order_id,channel,store_id,settle_amount,settlement_method,settlement_date
+M001,美团外卖,S01,57.98,平台月结,2026-12-28
+M002,饿了么,S01,57.78,即时提现,2026-12-27
